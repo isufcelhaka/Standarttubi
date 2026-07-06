@@ -1,0 +1,70 @@
+:root {
+    --bg-gray: #f4f4f5;
+    --card-gray: #e4e4e7;
+    --dark-gray: #27272a;
+    --brand-red: #dc2626;
+    --brand-red-hover: #b91c1c;
+    --white: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { background-color: var(--bg-gray); color: var(--dark-gray); line-height: 1.6; }
+
+header {
+    background-color: var(--white); border-bottom: 3px solid var(--brand-red);
+    padding: 1rem 2rem; position: sticky; top: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.logo { font-size: 1.5rem; font-weight: bold; }
+nav { display: flex; align-items: center; gap: 1.5rem; }
+.menu-btn {
+    background-color: var(--brand-red); color: var(--white);
+    padding: 0.75rem 1.5rem; border-radius: 4px; font-weight: bold; text-decoration: none;
+}
+.menu-btn:hover { background-color: var(--brand-red-hover); }
+.admin-link { color: var(--dark-gray); text-decoration: none; font-weight: 600; }
+.admin-link:hover { color: var(--brand-red); }
+
+/* Layout Grid Fixing - Strict 35% / 65% assignment */
+.hero-container { display: flex; min-height: calc(100vh - 75px); flex-wrap: wrap; }
+.info-panel { flex: 0 0 35%; min-width: 320px; padding: 3rem 2rem; background-color: var(--white); display: flex; flex-direction: column; justify-content: center; }
+.image-panel { flex: 0 0 65%; background-color: var(--card-gray); position: relative; min-height: 450px; }
+.image-panel img { width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0; }
+
+.info-panel h1 { font-size: 2.5rem; margin-bottom: 1.5rem; border-left: 5px solid var(--brand-red); padding-left: 10px; }
+.details-block { margin-bottom: 1.5rem; }
+.details-block h3 { color: var(--brand-red); margin-bottom: 0.3rem; text-transform: uppercase; font-size: 0.9rem; }
+.details-block a { color: var(--dark-gray); text-decoration: none; font-weight: 500; }
+.details-block a:hover { color: var(--brand-red); text-decoration: underline; }
+.map-links { margin-top: 1rem; }
+.map-btn { display: inline-block; padding: 0.6rem 1.2rem; border: 1px solid var(--card-gray); border-radius: 4px; text-decoration: none; color: var(--dark-gray); background: var(--bg-gray); font-weight: 600; }
+.map-btn:hover { border-color: var(--brand-red); background: var(--white); }
+
+.section-divider { border: 0; height: 1px; background: var(--card-gray); }
+.menu-section { padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; }
+.menu-section h2 { font-size: 2rem; text-align: center; margin-bottom: 2rem; }
+.tabs { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2.5rem; border-bottom: 2px solid var(--card-gray); padding-bottom: 1rem; }
+.tab-btn { background: none; border: none; padding: 0.5rem 1.5rem; font-size: 1.1rem; cursor: pointer; color: #71717a; font-weight: 600; }
+.tab-btn.active { color: var(--brand-red); border-bottom: 3px solid var(--brand-red); }
+
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; }
+.product-card { background-color: var(--white); border-radius: 6px; overflow: hidden; border: 1px solid var(--card-gray); cursor: pointer; transition: 0.2s; }
+.product-card:hover { transform: translateY(-4px); border-color: var(--brand-red); }
+.product-thumb { width: 100%; height: 180px; background-color: var(--card-gray); }
+.product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.product-info { padding: 1.25rem; }
+.product-title { font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: bold; }
+.product-desc { font-size: 0.9rem; color: #52525b; }
+
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; padding: 1rem; }
+.modal-content { background: var(--white); max-width: 500px; width: 100%; border-radius: 6px; padding: 2rem; position: relative; }
+.modal-content img { width: 100%; height: 250px; object-fit: cover; border-radius: 4px; margin-bottom: 1rem; }
+.modal-cat-tag { display: inline-block; background: var(--bg-gray); color: var(--brand-red); padding: 0.2rem 0.6rem; font-size: 0.8rem; font-weight: bold; border-radius: 4px; margin: 0.5rem 0; }
+.close-modal { position: absolute; top: 1rem; right: 1.5rem; font-size: 2rem; cursor: pointer; color: #71717a; }
+.close-modal:hover { color: var(--brand-red); }
+
+@media (max-width: 768px) {
+    .info-panel, .image-panel { flex: 1 1 100%; }
+    .info-panel { order: 2; } .image-panel { order: 1; min-height: 300px; }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Menaxhim Katalogu</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-layout { max-width: 900px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media(max-width:768px){ .admin-layout { grid-template-columns: 1fr; } }
+        .admin-box { background: var(--white); border-radius: 6px; padding: 2rem; border-top: 4px solid var(--brand-red); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid var(--card-gray); border-radius: 4px; font-size: 1rem; }
+        .submit-btn { width: 100%; background: var(--brand-red); color: var(--white); padding: 0.75rem; border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .submit-btn:hover { background: var(--brand-red-hover); }
+        .delete-btn { width: 100%; background: #27272a; color: var(--white); padding: 0.75rem; border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 1rem;}
+        .delete-btn:hover { background: #000000; }
+        .back-nav { margin: 2rem auto 0 auto; max-width: 900px; padding: 0 1rem; display: block; color: var(--dark-gray); text-decoration: none; font-weight: bold; }
+        .inventory-list { margin-top: 1rem; max-height: 200px; overflow-y: auto; border: 1px solid var(--card-gray); padding: 0.5rem; border-radius: 4px;}
+        .inventory-item { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid var(--bg-gray); font-size: 0.85rem;}
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-nav">← Kthehu te faqja kryesore</a>
+
+    <div class="admin-layout">
+        
+        <div class="admin-box">
+            <h2>Shto Produkt të Ri</h2>
+            <p style="color:#71717a; margin-bottom: 1.5rem; font-size:0.9rem;">Ngarkoni foto direkt nga memorja.</p>
+            
+            <form id="productForm">
+                <div class="form-group">
+                    <label for="pTitle">Emri i Produktit</label>
+                    <input type="text" id="pTitle" placeholder="Psh. Tuba fi 600" required>
+                </div>
+                <div class="form-group">
+                    <label for="pCategory">Kategoria</label>
+                    <select id="pCategory">
+                        <option value="tuba">tuba</option>
+                        <option value="puseta">puseta</option>
+                        <option value="bordura">bordura</option>
+                        <option value="pllaka">pllaka</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pImgFile">Zgjidh Foto</label>
+                    <input type="file" id="pImgFile" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label for="pDesc">Përshkrimi</label>
+                    <textarea id="pDesc" rows="3" placeholder="Psh. e trash unaza 10 milimetra" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Publiko Produktin</button>
+            </form>
+        </div>
+
+        <div class="admin-box">
+            <h2>Fshi Produkt sipas ID</h2>
+            <p style="color:#71717a; margin-bottom: 1.5rem; font-size:0.9rem;">Shkruani ID-në unike të produktit për ta hequr nga sistemi.</p>
+            
+            <div class="form-group">
+                <label for="deleteId">ID e Produktit</label>
+                <input type="number" id="deleteId" placeholder="Psh. 101" required>
+            </div>
+            <button type="button" class="delete-btn" onclick="deleteProductById()">Fshi Nga Katalogu</button>
+
+            <h3 style="margin-top: 2rem; font-size:1.1rem;">Lista Aktuale e Produkteve (ID):</h3>
+            <div class="inventory-list" id="invList">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        let base64ImageString = "";
+
+        // File encoder utility
+        document.getElementById('pImgFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    base64ImageString = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Add Product Submit Form handling
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('pTitle').value;
+            const category = document.getElementById('pCategory').value;
+            const desc = document.getElementById('pDesc').value;
+            
+            // Generated dynamic timestamps act as unique internal product tracking keys
+            const generatedId = Math.floor(Date.now() % 10000); 
+
+            const newProduct = { 
+                id: generatedId,
+                title: title, 
+                category: category, 
+                img: base64ImageString, 
+                desc: desc 
+            };
+
+            let currentProducts = getStoredArray();
+            currentProducts.push(newProduct);
+            localStorage.setItem('businessProducts', JSON.stringify(currentProducts));
+
+            alert(`Sukses! Produkti u shtua me ID: ${generatedId}`);
+            document.getElementById('productForm').reset();
+            base64ImageString = "";
+            renderIdList();
+        });
+
+        function getStoredArray() {
+            const stored = localStorage.getItem('businessProducts');
+            return stored ? JSON.parse(stored) : [{id: 101, title: "tuba fi 600 1 meter gjatesia", category: "tuba", desc: "e trash unaza 10 milimetra", img: "https://replicate.delivery/pbxt/Hl8h3v3Xh3YjYx9YFzCgE5W6CqS7Wq2E3S5M0R0VqY5H1Q5H/image.png"}];
+        }
+
+        // Delete function by ID field value matching
+        function deleteProductById() {
+            const idInput = document.getElementById('deleteId').value;
+            if(!idInput) {
+                alert("Ju lutem jepni nje ID te vlefshme.");
+                return;
+            }
+
+            let currentProducts = getStoredArray();
+            const initialLength = currentProducts.length;
+            
+            // Filter out tracking matches
+            currentProducts = currentProducts.filter(p => p.id != parseInt(idInput));
+
+            if(currentProducts.length === initialLength) {
+                alert("Nuk u gjet asnje produkt me kete ID.");
+            } else {
+                localStorage.setItem('businessProducts', JSON.stringify(currentProducts));
+                alert(`Produkti me ID ${idInput} u fshi me sukses.`);
+                document.getElementById('deleteId').value = "";
+                renderIdList();
+            }
+        }
+
+        function renderIdList() {
+            const listContainer = document.getElementById('invList');
+            const products = getStoredArray();
+            listContainer.innerHTML = "";
+            if(products.length === 0){
+                listContainer.innerHTML = "<p style='color:#a1a1aa; font-size:0.8rem;'>Nuk ka produkte.</p>";
+                return;
+            }
+            products.forEach(p => {
+                listContainer.innerHTML += `<div class="inventory-item"><span><strong>ID: ${p.id || 101}</strong> - ${p.title}</span><span style="color:#dc2626;">(${p.category})</span></div>`;
+            });
+        }
+
+        window.onload = renderIdList;
+    </script>
+</body>
+</html>

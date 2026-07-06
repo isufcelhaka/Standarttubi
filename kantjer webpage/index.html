@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Homepage & Menu</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">OUR SPACE</div>
+        <nav>
+            <a href="#menu" class="menu-btn">View Menu</a>
+            <a href="#" class="admin-link" onclick="checkAdminPassword(event)">Admin Panel</a>
+        </nav>
+    </header>
+
+    <main class="hero-container">
+        
+        <section class="info-panel">
+            <h1>Mirsevini ne lokacjonin tone</h1>
+            
+            <div class="details-block">
+                <h3>Dite qe jemi hap</h3>
+                <p>te Henen – te Shtunen</p>
+                <p><em>Mbyllur te Djelen</em></p>
+            </div>
+
+            <div class="details-block">
+                <h3>Oraret e punes</h3>
+                <p>Hap: 8:00 AM</p>
+                <p>Mbyll: 16:30 PM</p>
+            </div>
+
+            <div class="details-block">
+                <h3>Contact Info</h3>
+                <p> Phone 1: <a href="tel:0682093837">0682008893 </a></p>
+                 <p>Phone 2: <a href="tel:0682093837">0682059404</a></p>
+                <p> Email: <a href="mailto:standarttubi@gamil.com">standarttubi@gamil.com</a></p>
+            </div>
+
+            <div class="details-block">
+                <h3>Mund tna gjeni</h3>
+                <p>Autostrada Kavaje Rrogozhine km 1,<br>Kavaje 1122 A</p>
+                
+                <div class="map-links">
+                    <a href="https://maps.app.goo.gl/F2TNAvsxMNRsN8UY8?g_st=aw" target="_blank" class="map-btn">📍 Google Maps</a>
+                </div>
+            </div>
+        </section>
+         
+        <section class="image-panel">
+            <img src="lokacjoni.jpg" alt="Our Location Picture">
+        </section>
+        
+    </main>
+
+    <hr class="section-divider">
+
+    <section id="menu" class="menu-section">
+        <h2>Our Products</h2>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="btn-All" onclick="filterCategory('All')">All Items</button>
+            <button class="tab-btn" id="btn-tuba" onclick="filterCategory('tuba')">tuba</button>
+            <button class="tab-btn" id="btn-puseta" onclick="filterCategory('puseta')">puseta</button>
+            <button class="tab-btn" id="btn-bordura" onclick="filterCategory('bordura')">bordura</button>
+            <button class="tab-btn" id="btn-pllaka" onclick="filterCategory('pllaka')">pllaka</button>
+        </div>
+
+        <div class="products-grid" id="productsDisplayContainer">
+            </div>
+    </section>
+
+    <div id="productModal" class="modal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeModal()">×</span>
+            <img id="modalImg" src="" alt="Product Detail Image">
+            <h3 id="modalTitle"></h3>
+            <p id="modalCategory" class="modal-cat-tag"></p>
+            <p id="modalDesc"></p>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = [];
+        let currentFilter = 'All';
+
+        function checkAdminPassword(e) {
+            e.preventDefault();
+            const passwordAttempt = prompt("Ju lutem jepni fjalekalimin e Administratorit:");
+            if (passwordAttempt === "tubabest") {
+                window.location.href = "admin.html";
+            } else if (passwordAttempt !== null) {
+                alert("Fjalekalim i gabuar! Aksesi u refuzua.");
+            }
+        }
+
+        function loadProducts() {
+            const stored = localStorage.getItem('businessProducts');
+            if(stored) {
+                allProducts = JSON.parse(stored);
+            }
+        }
+
+        function displayProducts(productsList) {
+            const container = document.getElementById('productsDisplayContainer');
+            container.innerHTML = "";
+            
+            if(productsList.length === 0) {
+                container.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#71717a; padding: 2rem;">Nuk u gjet asnjë produkt në këtë kategori.</p>`;
+                return;
+            }
+
+            productsList.forEach((product) => {
+                const card = document.createElement('div');
+                card.className = "product-card";
+                card.onclick = () => openModal(product);
+
+                // Safe image fallback handling to remove broken image symbols
+                const imageSource = product.img ? product.img : 'https://via.placeholder.com/300x180/e4e4e7/71717a?text=Pa+Imazh';
+
+                card.innerHTML = `
+                    <div class="product-thumb">
+                        <img src="${imageSource}" alt="${product.title}" onerror="this.src='https://via.placeholder.com/300x180/e4e4e7/71717a?text=Imazh+Gabim'">
+                    </div>
+                    <div class="product-info">
+                        <span style="font-size:0.75rem; color: #dc2626; font-weight:bold; display:block; margin-bottom:0.25rem;">ID: ${product.id || 'N/A'}</span>
+                        <h4 class="product-title">${product.title}</h4>
+                        <p class="product-desc">${product.desc.substring(0, 60)}...</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterCategory(category) {
+            currentFilter = category;
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            const activeBtn = document.getElementById(`btn-${category}`);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            if(category === 'All') {
+                displayProducts(allProducts);
+            } else {
+                const filtered = allProducts.filter(p => p.category === category);
+                displayProducts(filtered);
+            }
+        }
+
+        function openModal(product) {
+            const imageSource = product.img ? product.img : 'https://via.placeholder.com/300x180/e4e4e7/71717a?text=Pa+Imazh';
+            document.getElementById('modalImg').src = imageSource;
+            document.getElementById('modalTitle').innerText = product.title;
+            document.getElementById('modalCategory').innerText = `Kategoria: ${product.category}`;
+            document.getElementById('modalDesc').innerText = product.desc;
+            document.getElementById('productModal').style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = "none";
+        }
+
+        window.onload = loadProducts;
+    </script>
+</body>
+</html>
